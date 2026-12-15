@@ -1,5 +1,6 @@
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
+from selenium.webdriver.common.by import By
 
 #Verify inventory page loading
 def test_inventory_page_displayed(driver):
@@ -23,7 +24,7 @@ def test_product_count(driver):
 
     assert len(inventory_page.get_inventory_items()) == 6
 
-#Verify product names 
+#Verify product names
 def test_product_names(driver):
     login_page = LoginPage(driver)
     login_page.open()
@@ -32,7 +33,8 @@ def test_product_names(driver):
     inventory_page = InventoryPage(driver)
     inventory_page.open()
 
-    product_names = [item.find_element(*inventory_page.INVENTORY_ITEM_NAME).text for item in inventory_page.get_inventory_items()]
+    product_names = inventory_page.get_inventory_name()
+
     expected_names = [
         "Sauce Labs Backpack",
         "Sauce Labs Bike Light",
@@ -43,7 +45,7 @@ def test_product_names(driver):
     ]
 
     assert product_names == expected_names
-    
+
 #Verify product prices
 def test_product_prices(driver):
     login_page = LoginPage(driver)
@@ -53,7 +55,8 @@ def test_product_prices(driver):
     inventory_page = InventoryPage(driver)
     inventory_page.open()
 
-    product_prices = [float(item.find_element(*inventory_page.INVENTORY_ITEM_PRICE).text[1:]) for item in inventory_page.get_inventory_items()]
+    product_prices = inventory_page.get_inventory_price()
+
     expected_prices = [
         29.99,
         9.99,
@@ -75,6 +78,7 @@ def test_add_to_cart(driver):
     inventory_page.open()
 
     inventory_page.add_to_cart()
+
     assert inventory_page.get_cart_badge_count() == 1
 
 #Add multiple products
@@ -87,6 +91,7 @@ def test_add_multiple(driver):
     inventory_page.open()
 
     inventory_page.add_multiple_products(3)
+
     assert inventory_page.get_cart_badge_count() == 3
 
 #Remove product from inventory
@@ -99,9 +104,11 @@ def test_remove_product(driver):
     inventory_page.open()
 
     inventory_page.add_to_cart()
+
     assert inventory_page.get_cart_badge_count() == 1
 
     inventory_page.remove_from_cart()
+
     assert inventory_page.get_cart_badge_count() == 0
 
 #Sort products A to Z
@@ -112,11 +119,11 @@ def test_sort_products_az(driver):
 
     inventory_page = InventoryPage(driver)
     inventory_page.open()
-    inventory_page.sort_products('az')
+    inventory_page.sort_products("az")
 
-    product_name = inventory_page.get_inventory_name()
+    product_names = inventory_page.get_inventory_name()
 
-    assert product_name == sorted(product_name)
+    assert product_names == sorted(product_names)
 
 #Sort products Z to A
 def test_sort_products_za(driver):
@@ -126,11 +133,11 @@ def test_sort_products_za(driver):
 
     inventory_page = InventoryPage(driver)
     inventory_page.open()
-    inventory_page.sort_products('za')
+    inventory_page.sort_products("za")
 
-    product_name = inventory_page.get_inventory_name()
+    product_names = inventory_page.get_inventory_name()
 
-    assert product_name == sorted(product_name, reverse = True)
+    assert product_names == sorted(product_names, reverse=True)
 
 #Sort products by price low to high
 def test_sort_products_lohi(driver):
@@ -140,11 +147,11 @@ def test_sort_products_lohi(driver):
 
     inventory_page = InventoryPage(driver)
     inventory_page.open()
-    inventory_page.sort_products('lohi')
+    inventory_page.sort_products("lohi")
 
-    product_name = inventory_page.get_inventory_price()
+    product_prices = inventory_page.get_inventory_price()
 
-    assert product_name == sorted(product_name)
+    assert product_prices == sorted(product_prices)
 
 #Sort products by price high to low
 def test_sort_products_hilo(driver):
@@ -154,8 +161,37 @@ def test_sort_products_hilo(driver):
 
     inventory_page = InventoryPage(driver)
     inventory_page.open()
-    inventory_page.sort_products('hilo')
+    inventory_page.sort_products("hilo")
 
-    product_name = inventory_page.get_inventory_price()
+    product_prices = inventory_page.get_inventory_price()
 
-    assert product_name == sorted(product_name, reverse = True)
+    assert product_prices == sorted(product_prices, reverse=True)
+
+
+#Verify sort dropdown options
+def test_sort_dropdown_options(driver):
+    login_page = LoginPage(driver)
+    login_page.open()
+    login_page.login("standard_user", "secret_sauce")
+
+    inventory_page = InventoryPage(driver)
+    inventory_page.open()
+
+    options = driver.find_elements(By.CSS_SELECTOR, ".product_sort_container option")
+
+    assert len(options) == 4
+
+
+#Verify Add to Cart button changes to Remove
+def test_add_button_changes_to_remove(driver):
+    login_page = LoginPage(driver)
+    login_page.open()
+    login_page.login("standard_user", "secret_sauce")
+
+    inventory_page = InventoryPage(driver)
+    inventory_page.open()
+    inventory_page.add_to_cart()
+
+    button = driver.find_element(By.ID, "remove-sauce-labs-backpack")
+
+    assert button.text == "Remove"

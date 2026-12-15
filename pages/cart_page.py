@@ -1,8 +1,8 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-
-class CartPage:
+from pages.base_page import BasePage
+class CartPage(BasePage):
 
     SHOPPING_CART = (By.CLASS_NAME, "shopping_cart_link")
     CART_ITEM = (By.CLASS_NAME, "cart_item")
@@ -16,8 +16,7 @@ class CartPage:
     REMOVE_ALL = (By.XPATH, "//button[text()='Remove']")
 
     def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+        super().__init__(driver)
 
     def open(self):
         self.driver.get("https://www.saucedemo.com/cart.html")
